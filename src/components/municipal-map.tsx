@@ -7,7 +7,6 @@ import { useMunicipalBalances } from "./use-municipal-balances";
 import { MunicipalBalanceInfo, MunicipalBalanceLegend } from "./municipal-balance-legend";
 import { getState } from "@/lib/states";
 import { municipalHash, municipalViewBox, normalizeMunicipalSearch, type MunicipalDataset } from "@/lib/municipal";
-import { AdSlot } from "./ad-slot";
 import { Failure, Loading } from "./dashboard-ui";
 
 type Box = [number, number, number, number];
@@ -62,6 +61,5 @@ export function MunicipalMap({ uf, cityId, dataset, loading, error, retry, onSta
         <div className="municipal-map-caption"><MunicipalBalanceLegend year={year} period={balances.period} loading={balances.loading} processed={balances.processed} total={balances.total} rows={balances.rows} error={balances.error} retry={balances.retry} /><div className="municipal-map-focus" aria-live="polite"><strong title={focusedCity?.name}>{focusedCity?.name || "Selecione uma cidade para ver os valores"}</strong>{selected && <MunicipalBalanceInfo row={balances.rows[selected.id]} loading={balances.loading} district={selected.kind === "district"} />}</div>{!!missingGeometry.length && <span className="municipal-geometry-warning">Sem limite disponível nesta malha: {missingGeometry.map(city => city.name).join(", ")}. Selecione pela busca.</span>}</div>
       </>}
     </div>
-    <AdSlot />
   </section>;
 }

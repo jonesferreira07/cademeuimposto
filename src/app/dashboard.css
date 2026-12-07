@@ -854,3 +854,54 @@
   .dashboard .dash-filters { grid-template-columns: minmax(0,1fr); gap: 10px; }
   .dashboard .dash-filters .dash-select-control select { height: 48px; min-height: 48px; font-size: 16px; }
 }
+
+/* Mapa por dado real: tributos por habitante (faixas por quintis) */
+.dash-map-state.tax-band-0 path, .map-legend-scale .tax-band-0 { fill: #0b4536; background: #0b4536; }
+.dash-map-state.tax-band-1 path, .map-legend-scale .tax-band-1 { fill: #0f6a4c; background: #0f6a4c; }
+.dash-map-state.tax-band-2 path, .map-legend-scale .tax-band-2 { fill: #16915d; background: #16915d; }
+.dash-map-state.tax-band-3 path, .map-legend-scale .tax-band-3 { fill: #3fbf78; background: #3fbf78; }
+.dash-map-state.tax-band-4 path, .map-legend-scale .tax-band-4 { fill: #a6eb9f; background: #a6eb9f; }
+.dash-map-state.tax-band-3 text, .dash-map-state.tax-band-4 text { fill: #042e29; stroke: none; }
+.dash-map-state.selected path, .dash-map-state:hover path, .dash-map-state:focus-visible path { fill: #ffd335; stroke: #fff5b5; stroke-width: 3; }
+.dash-map-state.selected text, .dash-map-state:hover text, .dash-map-state:focus-visible text { fill: #042e29; stroke: none; }
+.map-legend { display: grid; grid-template-columns: auto minmax(90px, 180px); align-items: center; gap: 3px 10px; flex-shrink: 0; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.map-legend-title { font-weight: 700; color: var(--text); }
+.map-legend-scale { display: flex; height: 8px; border-radius: 4px; overflow: hidden; }
+.map-legend-scale i { flex: 1; }
+.map-legend-range { grid-column: 2; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.map-legend small { grid-column: 1 / -1; line-height: 1.4; font-size: 10.5px; }
+.dash-map>.map-legend { grid-column: 1 / -1; }
+
+/* Contador: valor por habitante */
+.tax-per-person { margin: 0 0 4px; font-size: 13px; color: #bbced7; }
+.tax-per-person b { color: #7cf2b0; font-variant-numeric: tabular-nums; }
+
+/* Anúncio fora do mapa, numa faixa própria */
+.dash-ad-row { flex-shrink: 0; margin-top: 10px; }
+.dash-ad-row .dash-ad-slot { margin-top: 0; }
+
+/* Painel federal: lista principal antes das explicações */
+.destination-lead { margin: 12px 0 6px; font-size: 13px; }
+
+/* Menu do topo: só no celular */
+.dash-menu-toggle { display: none; }
+@media (max-width: 560px) {
+  .dash-header { position: relative; flex-wrap: nowrap; }
+  .dashboard .dash-menu-toggle { display: flex; align-items: center; gap: 6px; margin-left: auto; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; }
+  .dashboard .dash-header-actions { display: none; }
+  .dashboard .dash-header-actions.open { display: flex; flex-direction: column; position: absolute; top: calc(100% - 4px); right: 0; z-index: 40; width: min(260px, 100%); gap: 6px; margin: 0; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 30px #0007; }
+  .dashboard .dash-header-actions.open>button { width: 100%; min-height: 42px; justify-content: flex-start; padding: 9px 12px; }
+  .dashboard .dash-header-actions.open>button>span { display: inline; }
+  .dashboard .dash-header-actions.open>button>svg { width: 17px; }
+  /* Primeira tela mais curta: filtros lado a lado e contador compacto */
+  .dashboard .dash-filters { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; padding-block: 8px; }
+  .dashboard .dash-filters .dash-select-control select { height: 44px; min-height: 44px; font-size: 16px; padding-right: 26px; text-overflow: ellipsis; }
+  .dashboard .tax-strip { min-height: 0; gap: 6px; padding: 12px 13px; }
+  .tax-strip h2 { font-size: 19px; margin: 4px 0 0; }
+  .tax-per-person { font-size: 12px; }
+  .map-legend { grid-template-columns: minmax(0,1fr) 120px; }
+}
+.dash-map-state.tax-band-0 circle { fill: #0b4536; } .dash-map-state.tax-band-1 circle { fill: #0f6a4c; } .dash-map-state.tax-band-2 circle { fill: #16915d; } .dash-map-state.tax-band-3 circle { fill: #3fbf78; } .dash-map-state.tax-band-4 circle { fill: #a6eb9f; }
+.dash-map-state[class*="tax-band-"] circle { stroke: #f2fff8; stroke-width: 2; }
+.dash-map-state.selected circle, .dash-map-state:hover circle { fill: #ffd335; }
+@media (max-width: 560px) { .dashboard .tax-strip p.tax-per-person { display: block; } }
