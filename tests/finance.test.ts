@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { strToU8, zipSync } from "fflate";
 import { createArchiveReader } from "../src/lib/expense-archive";
 import { getExpenseDocuments as getExpenses, summarizeExpenses } from "../src/lib/expenses";
-import { fiscalRowSchema, getStateFinance, parseStateAccounts } from "../src/lib/treasury";
+import { fiscalRowSchema, getStateFinance, parseOwnRevenue, parseStateAccounts } from "../src/lib/treasury";
 import { parsePeriod } from "../src/lib/finance";
 import fixture from "./fixtures/finance.json";
 afterEach(() => vi.unstubAllGlobals());
@@ -30,6 +30,18 @@ describe("Finanças estaduais", () => {
   it("não aceita relatório de outra UF", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(fixture.report))));
     await expect(getStateFinance("SP", 2026, 8)).rejects.toThrow("não corresponde");
+  });
+  it("soma a arrecadação própria de janeiro ao fim do bimestre e exige cada mês", () => {
+    const row = (cod_conta: string, coluna: string, valor: number) => fiscalRowSchema.parse({ exercicio: 2026, periodo: 1, cod_ibge: 31, uf: "MG", instituicao: "MG", anexo: "RREO-Anexo 03", esfera: "E", rotulo: "Padrão", coluna, cod_conta, conta: cod_conta, valor });
+    const rows = [
+      row("ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "<MR>", 100.1), row("ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "<MR-1>", 99.2), row("ReceitaTributariaLiquidaExcetoTransferenciasEFUNDEB", "<MR-2>", 999),
+      row("ICMSLiquidoExcetoTransferenciasEFUNDEB", "<MR>", 80), row("ICMSLiquidoExcetoTransferenciasEFUNDEB", "<MR-1>", 79.1),
+      row("IPVALiquidoExcetoTransferenciasEFUNDEB", "<MR>", 10),
+    ];
+    const result = parseOwnRevenue(rows, 2)!;
+    expect(result.total).toBe(199.3);
+    expect(result.items).toEqual([{ name: "ICMS", value: 159.1 }, { name: "Demais tributos e taxas", value: 40.2 }]);
+    expect(parseOwnRevenue(rows, 4)).toBeNull();
   });
   it("recua para um bimestre anterior quando o relatório ainda não foi publicado", async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ items: [], hasMore: false }))).mockResolvedValueOnce(new Response(JSON.stringify(fixture.report))).mockResolvedValueOnce(new Response(JSON.stringify(fixture.functions)));

@@ -1,6 +1,8 @@
 import { Unzip, UnzipInflate } from "fflate";
 import { parse } from "csv-parse";
 import authors from "../data/amendment-authors.json";
+import senateAuthors from "../data/senate-amendment-authors.json";
+import snapshot from "../data/amendment-execution-2026.json";
 
 export const AMENDMENT_SOURCE = "https://portaldatransparencia.gov.br/download-de-dados/emendas-parlamentares";
 export const AMENDMENT_ARCHIVE = "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/emendas-parlamentares/EmendasParlamentares.zip";
@@ -103,11 +105,19 @@ export function amendmentTotals(records: Pick<Amendment,"committed"|"liquidated"
   const sum = (field: "committed" | "liquidated" | "paid" | "remainingPaid") => records.length ? records.reduce((total, item) => total + Math.round(item[field] * 100), 0) / 100 : null;
   return { committed: sum("committed"), liquidated: sum("liquidated"), awaitingLiquidation: unliquidatedAmount(sum("committed"), sum("liquidated")), paid: sum("paid"), remainingPaid: sum("remainingPaid") };
 }
-export async function getAmendments(id: string, year: number) {
-  const identity = (authors.links as Record<string, { authorCode: string; authorName: string; deputyName: string; uf: string }>)[id];
-  const empty = { records: [] as Amendment[], beneficiaries: {} as Record<string, Beneficiary[]>, agreements: {} as Record<string, Agreement[]>, totals: amendmentTotals([]), source: AMENDMENT_SOURCE, year, authorSource: authors.source, publishedAt: null as string | null };
+export async function getAmendments(id: string, year: number, house: "camara" | "senado" = "camara") {
+  const registry = house === "senado" ? senateAuthors : authors;
+  const identity = (registry.links as Record<string, { authorCode: string; authorName: string; deputyName?: string; senatorName?: string; uf: string }>)[id];
+  const empty = { records: [] as Amendment[], beneficiaries: {} as Record<string, Beneficiary[]>, agreements: {} as Record<string, Agreement[]>, totals: amendmentTotals([]), source: AMENDMENT_SOURCE, year, authorSource: registry.source, publishedAt: null as string | null, snapshotCount: null as number | null };
   if (!identity) return { ...empty, verified: false, identity: null, message: "A autoria deste parlamentar ainda não foi vinculada com segurança. Consulte o nome no Portal da Transparência; nenhum valor foi atribuído automaticamente." };
-  const data = await loadAmendmentIndex(year);
+  let data: Awaited<ReturnType<typeof loadAmendmentIndex>>;
+  try { data = await loadAmendmentIndex(year); }
+  catch (error) {
+    // A base completa da CGU (~60 MB) pode não responder a tempo. Use a cópia verificada, que só tem totais por autor.
+    const copy = year === snapshot.year ? snapshot.records.find(row => row.authorCode === identity.authorCode) : undefined;
+    if (!copy || normal(copy.authorName) !== normal(identity.authorName)) throw error;
+    return { ...empty, verified: true, identity, totals: amendmentTotals([copy]), snapshotCount: copy.amendmentCount, publishedAt: snapshot.publishedAt, message: `A base completa da CGU não respondeu a tempo. Mostramos os totais da cópia verificada em ${new Date(snapshot.checkedAt).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}; o detalhe de cada emenda volta quando a fonte responder.` };
+  }
   const records = data.amendments.filter(row => row.authorCode === identity.authorCode);
   if (records.some(row => normal(row.authorName) !== normal(identity.authorName))) return { ...empty, verified: false, identity: null, message: "A identificação do autor divergiu entre as fontes. Confirme a autoria diretamente na CGU antes de atribuir valores." };
   const codes = new Set(records.map(row => row.code));

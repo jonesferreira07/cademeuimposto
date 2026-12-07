@@ -905,3 +905,7 @@
 .dash-map-state[class*="tax-band-"] circle { stroke: #f2fff8; stroke-width: 2; }
 .dash-map-state.selected circle, .dash-map-state:hover circle { fill: #ffd335; }
 @media (max-width: 560px) { .dashboard .tax-strip p.tax-per-person { display: block; } }
+
+.own-revenue-list { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; gap: 4px; }
+.own-revenue-list li { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+.own-revenue-list b { color: var(--text); font-weight: 650; }
