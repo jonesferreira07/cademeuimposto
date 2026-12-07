@@ -14,7 +14,7 @@ type World = ReturnType<typeof getGlobalTaxRanking>;
 type Regional = Awaited<ReturnType<typeof getStateTaxRanking>>;
 export function TaxRankings({ onSelect, year, month }: { onSelect: (uf: string) => void; year: number; month: string }) {
   const dialog = useRef<HTMLDialogElement>(null), [open, setOpen] = useState(false), [tab, setTab] = useState("gdp"), [page, setPage] = useState(0);
-  const regional = useData<Regional>(open && tab === "states" ? "/api/ranking" : null);
+  const regional = useData<Regional>(open && tab === "states" ? "/api/ranking-edge" : null);
   const world = useData<World>(open && tab === "world" ? "/api/ranking?scope=global" : null);
   function close() { dialog.current?.close(); setOpen(false); }
   return <><button onClick={() => { setOpen(true); dialog.current?.showModal(); }} aria-label="Consultar rankings"><ChartNoAxesColumnIncreasing size={17} /><span>Rankings</span></button>

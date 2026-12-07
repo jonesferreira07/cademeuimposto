@@ -25,7 +25,7 @@ export function DashboardMap({ uf, onSelect, cityId, onCity, municipal, year, mo
   const [hover, setHover] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const focus = getState(uf || "");
-  const ranking = useData<TaxRanking>(uf ? null : "/api/ranking");
+  const ranking = useData<TaxRanking>(uf ? null : "/api/ranking-edge");
   const bands = taxBands(ranking.data);
   const selectedPath = paths.find(p => p.code === getState(uf || "")?.code);
   const centerX = selectedPath?.x ?? 300, centerY = selectedPath?.y ?? 270;
