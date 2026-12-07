@@ -15,7 +15,7 @@ export function StatePanel({ uf, year, month }: { uf: string | null; year: numbe
   useEffect(() => { setPage(0); }, [uf, year, month]);
   const state = getState(uf || ""); const data = report.data;
   const production = gdp.records.find(row => row.code === state?.code);
-  return <aside className="dash-state-panel dash-panel"><div className="panel-heading"><span className="panel-icon"><Landmark size={18} /></span><div><span className="dash-eyebrow">{uf?"CONTAS DO ESTADO":"CONTAS DO BRASIL"}</span><h2>{state?.name || "Para onde vai?"}</h2></div>{uf && <span className="uf-tag">{uf}</span>}</div>
+  return <aside className="dash-state-panel dash-panel"><div className="panel-heading"><span className="panel-icon"><Landmark size={18} /></span><div><span className="dash-eyebrow">{uf?"CONTAS DO ESTADO":"CONTAS DO BRASIL"}</span><h2>{state?.name || "Governo federal"}</h2></div>{uf && <span className="uf-tag">{uf}</span>}</div>
     {!uf ? <FederalDestinationsPanel /> : <>
       <div className="panel-tabs" role="tablist" aria-label="Contas estaduais"><button role="tab" aria-selected={tab === "summary"} onClick={() => setTab("summary")}>Visão geral</button><button role="tab" aria-selected={tab === "uses"} onClick={() => setTab("uses")}>Onde gastou</button></div>
       {report.loading ? <Loading text="Buscando o relatório do Tesouro…" /> : report.error ? <Failure message={report.error} retry={report.retry} /> : data && <>

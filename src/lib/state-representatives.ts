@@ -6,8 +6,7 @@ import { officialStateRoster } from "./state-rosters";
 import { officialGovernorPayments } from "./state-payroll-official";
 
 type StateRole = "assembly" | "government";
-type SeedPerson = { id: string; name: string; civilName: string; uf: string; role: StateRole; party: string | null; profile: string | null; origin: string; aliases?: string[]; photo: string | null; photoCredit: { author: string | null; license: string | null; source: string | null } | null };
-export type StatePerson = SeedPerson & { payments: { year: number; month: number; amount: number; source: string | null; dataFile: string; label: string; name: string; origin: string }[]; paymentTotal: number | null; completePeriod: boolean; availableMonths: number[]; latestPeriod: string | null; daily: number | null; daysWithData: number; paymentStatus: "verified" | "pending" | "missing" };
+type SeedPerson = { id: string; name: string; civilName: string; uf: string; role: StateRole; party: string | null; profile: string | null; origin: string; aliases?: string[]; photo: string | null; photoCredit: { author: string | null; license: string | null; source: string | null } | null; since?: string; acting?: boolean };export type StatePerson = SeedPerson & { payments: { year: number; month: number; amount: number; source: string | null; dataFile: string; label: string; name: string; origin: string }[]; paymentTotal: number | null; completePeriod: boolean; availableMonths: number[]; latestPeriod: string | null; daily: number | null; daysWithData: number; paymentStatus: "verified" | "pending" | "missing" };
 const seed = peopleData.people as SeedPerson[];
 export async function stateRepresentatives(uf: string | null, role: StateRole, year: number, month?: number) {
   if (uf && !getState(uf)) throw new Error("Estado inválido.");
@@ -31,8 +30,9 @@ export async function stateRepresentatives(uf: string | null, role: StateRole, y
     const ambiguous = seed.some(other => other.id !== person.id && other.uf === person.uf && other.role === person.role && [other.name, other.civilName].some(name => aliases.has(normalizePublicName(name))));
     const all = ambiguous ? [] : payrollData.records.filter(row => row.uf === person.uf && row.role === role && aliases.has(row.nameKey));
     let payments = all.filter(row => row.year === year && period.months.includes(row.month)).map(row => ({ year: row.year, month: row.month, amount: row.amount, source: row.source, dataFile: row.dataFile, label: row.label, name: row.name, origin: "consolidated" }));
-    if (uf && role === "government" && ["MA", "PI"].includes(uf)) {
-      const direct = await officialGovernorPayments(uf, year, period.months, aliases);
+    // Consulta direta também na lista nacional, para o mesmo governador não aparecer "em conferência" no Brasil e conferido no estado.
+    if (role === "government" && ["MA", "PI"].includes(person.uf)) {
+      const direct = await officialGovernorPayments(person.uf, year, period.months, aliases);
       if (direct.length) payments = direct;
     }
     // Consolidação externa serve à conferência, mas não certifica pagamento na fonte primária.
