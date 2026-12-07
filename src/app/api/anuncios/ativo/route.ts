@@ -1,4 +1,4 @@
 import { NextResponse } from "next/server";
-import { activeAdvertisement } from "@/lib/advertising/store";
+import { activeAdvertisements } from "@/lib/advertising/store";
 export const runtime="nodejs";
-export async function GET(){return NextResponse.json({advertisement:await activeAdvertisement()},{headers:{"Cache-Control":"no-store"}});}
+export async function GET(){const advertisements=await activeAdvertisements();return NextResponse.json({advertisement:advertisements[0]??null,advertisements},{headers:{"Cache-Control":"no-store"}});}
